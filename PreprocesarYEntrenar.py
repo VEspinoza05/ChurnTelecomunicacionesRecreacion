@@ -20,6 +20,56 @@ df = pd.read_csv("churn_telecom_sintetico.csv")
 X = df.drop(columns=["Churn"])
 y = df["Churn"]
 
+# --- Analisis exploratorio de datos antes de aplicar el entrenamiento ---
+
+# Mapear el target para que las leyendas de los gráficos sean más claras
+df["Churn_Label"] = df["Churn"].map({0: "Se queda", 1: "Churn"})
+
+# Configurar el lienzo de visualización
+fig, axes = plt.subplots(1, 3, figsize=(20, 6))
+
+# --- GRÁFICO 1: Proporción de Churn por Tipo de Contrato ---
+contract_churn = pd.crosstab(
+    df["Contract"], df["Churn_Label"], normalize="index"
+)
+contract_churn.plot(kind="bar", stacked=True, ax=axes[0], color=["#2b5c8f", "#d95f02"])
+axes[0].set_title("Proporción de Churn por Tipo de Contrato", fontsize=13)
+axes[0].set_xlabel("Tipo de Contrato")
+axes[0].set_ylabel("Proporción (1.0 = 100%)")
+axes[0].set_xticklabels(axes[0].get_xticklabels(), rotation=0)
+
+# --- GRÁFICO 2: Distribución de la Antigüedad (Tenure) ---
+sns.kdeplot(
+    data=df,
+    x="Tenure",
+    hue="Churn_Label",
+    fill=True,
+    common_norm=False,
+    palette=["#2b5c8f", "#d95f02"],
+    alpha=0.5,
+    linewidth=2,
+    ax=axes[1],
+)
+axes[1].set_title("Distribución de Antigüedad (Tenure) por Churn", fontsize=13)
+axes[1].set_xlabel("Meses de Antigüedad")
+axes[1].set_ylabel("Densidad")
+
+# --- GRÁFICO 3: Boxplot de Quejas de Clientes ---
+sns.boxplot(
+    data=df,
+    x="Churn_Label",
+    y="NumComplaints",
+    palette=["#2b5c8f", "#d95f02"],
+    ax=axes[2],
+)
+axes[2].set_title("Número de Quejas registradas por Estado", fontsize=13)
+axes[2].set_xlabel("Estado del Cliente")
+axes[2].set_ylabel("Número de Quejas")
+
+# Ajustar espaciado y mostrar
+plt.tight_layout()
+plt.show()
+
 # 2. Dividir en entrenamiento y prueba ANTES de aplicar SMOTE
 # (SMOTE solo se aplica en el conjunto de entrenamiento para evitar data leakage)
 X_train, X_test, y_train, y_test = train_test_split(
