@@ -26,7 +26,7 @@ y = df["Churn"]
 df["Churn_Label"] = df["Churn"].map({0: "Se queda", 1: "Churn"})
 
 # Configurar el lienzo de visualización
-fig, axes = plt.subplots(1, 3, figsize=(20, 6))
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 
 # --- GRÁFICO 1: Proporción de Churn por Tipo de Contrato ---
 contract_churn = pd.crosstab(
